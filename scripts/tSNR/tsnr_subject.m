@@ -1,8 +1,8 @@
-function tsnr_subject(subject, cfg)
+function tsnr_subject(cfg)
 
 % Subject-level tSNR
 % Run tsnr_runwise for each run, then average the maps (not the BOLD).
-% Edit the three settings below. Plotting is handled separately.
+subject = char(cfg.subject);
 fmriprep_dir = cfg.fmriprep_dir;
 if ~isfolder(cfg.results_dir), mkdir(cfg.results_dir); end
 output_dir = fullfile(cfg.results_dir, 'tsnr', ['sub-' subject]);

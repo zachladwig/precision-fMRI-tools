@@ -1,15 +1,11 @@
-function labels = cleanup_network_map(labels, output_dir)
-
+function labels = cleanup_network_map(labels, cfg)
 % Remove network pieces < 30mm^2, then fill gaps within 20mm.
-
-% set scripts + resources 
-scripts_dir = fileparts(mfilename('fullpath'));
-root = fileparts(scripts_dir);
-addpath(fullfile(root,'resources','cifti-matlab-master'));
-surfaces = fullfile(root,'resources','32k_ConteAtlas_v2_distribute'); %using the template here but u can use the subject-specific one if you have it
-template_cifti = fullfile(root,'resources','networks_template.dscalar.nii');
-left = fullfile(surfaces,'Conte69.L.midthickness.32k_fs_LR.surf.gii'); %using the template here but u can use the subject-specific one if you have it
-right = fullfile(surfaces,'Conte69.R.midthickness.32k_fs_LR.surf.gii'); %using the template here but u can use the subject-specific one if you have it
+output_dir = cfg.output_dir;
+template_cifti = cfg.template_cifti;
+prefix = char(cfg.surface_prefix);
+addpath(fullfile(cfg.resources_dir,'cifti-matlab-master'));
+left = [prefix '.L.midthickness.32k_fs_LR.surf.gii'];
+right = [prefix '.R.midthickness.32k_fs_LR.surf.gii'];
 wb = '/projects/illinois/las/psych/cgratton/Scripts/workbench2/bin_linux64/wb_command';
 
 if ~exist(output_dir,'dir'), mkdir(output_dir); end

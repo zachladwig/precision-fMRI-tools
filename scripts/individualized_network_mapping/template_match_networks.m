@@ -1,6 +1,14 @@
-function template_match_fullfc_spatialgate_refinescan(input_cifti, priors_file, template_cifti, color_file, output_dir, sub, do_refine_scan)
+function template_match_networks(cfg)
 % Full-FC matching with a spatial gate, optional SCAN refinement, and cleanup.
 
+addpath(fullfile(cfg.resources_dir,'cifti-matlab-master'));
+input_cifti = cfg.input_cifti;
+priors_file = cfg.priors_file;
+template_cifti = cfg.template_cifti;
+color_file = cfg.color_file;
+output_dir = cfg.output_dir;
+sub = cfg.subject;
+do_refine_scan = cfg.do_refine_scan;
 if ~exist(output_dir,'dir'), mkdir(output_dir); end
 
 %load priors 
@@ -40,12 +48,13 @@ scores(~eligible) = -Inf;
 
 % This helps find differentiate SCAN from other motor networks
 refined_scores = [];
+refined_labels = base_labels;
 if do_refine_scan
     [refined_labels,refined_scores] = refine_scan(X,Pz,P.Spatial,base_labels);
 end
 
 % clean up the networks - remove pieces smaller than 30mm^2
-cleaned_labels = cleanup_network_map(refined_labels,output_dir);
+cleaned_labels = cleanup_network_map(refined_labels,cfg);
 
 % write out the networks now 
 stem = sprintf('sub-%s_networks',sub);
@@ -57,7 +66,9 @@ ft_write_cifti_mod(dscalar,C);
 % make label file 
 dlabel = fullfile(output_dir,[stem '.dlabel.nii']);
 wb = '/projects/illinois/las/psych/cgratton/Scripts/workbench2/bin_linux64/wb_command';
-system(['"' wb '" -cifti-label-import "' dscalar '" "' color_file '" "' dlabel '" -discard-others']);
+status = system(['"' wb '" -cifti-label-import "' dscalar '" "' color_file '" "' dlabel '" -discard-others']);
+
+if status ~= 0, error('Network label import failed.'); end
 
 save(fullfile(output_dir,[stem '_scores.mat']), ...
     'scores','base_labels','refined_scores','refined_labels','cleaned_labels','-v7.3');

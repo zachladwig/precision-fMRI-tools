@@ -1,9 +1,11 @@
-function fc_reliability_curve(sub, cfg)
+function fc_reliability_curve(cfg)
 
 % FC reliability for cortex, cerebellum, and subcortex.
 % 5-minute increments
 % Time is retained-data time after censoring, not original acquisition time.
 
+sub = char(cfg.subject);
+addpath(fullfile(cfg.resources_dir,'cifti-matlab-master'));
 dtseries_file = fullfile(cfg.postfcproc_dir, ['sub-' sub], ...
     ['sub-' sub '_allsess_smooth3_tmasked.dtseries.nii']);
 output_dir = fullfile(cfg.results_dir, 'fc_reliability', ['sub-' sub]);

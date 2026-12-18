@@ -3,11 +3,19 @@ set -euo pipefail
 
 dlabel=$1
 output=$2
-folder=$(cd "$(dirname "$0")/.." && pwd)
+# Optional arguments: MNI fsLR 32k surface prefix and resources directory, then color file.
+resources=${4:-$(cd "$(dirname "$0")/../../resources" && pwd)}
+prefix=${3-"$resources/32k_ConteAtlas_v2_distribute/Conte69"}
 wb=/projects/illinois/las/psych/cgratton/Scripts/workbench2/bin_linux64/wb_command
-surfaces="$folder/resources/32k_ConteAtlas_v2_distribute"
-ref="$folder/resources/MNI152_T1_2mm.nii.gz"
-colors="$folder/resources/lynch17_colorfile.txt"
+ref="$resources/MNI152_T1_2mm.nii.gz"
+colors=${5:-"$resources/lynch17_colorfile.txt"}
+
+for hemi in L R; do
+    for kind in midthickness white pial; do
+        surface="$prefix.$hemi.$kind.32k_fs_LR.surf.gii"
+        [[ -s "$surface" ]] || { echo "Missing surface: $surface" >&2; exit 1; }
+    done
+done
 
 tmp=$(mktemp -d /tmp/dlabel_mni.XXXXXX)
 
@@ -17,11 +25,11 @@ tmp=$(mktemp -d /tmp/dlabel_mni.XXXXXX)
 
 for hemi in L R; do
     "$wb" -label-to-volume-mapping "$tmp/$hemi.label.gii" \
-        "$surfaces/Conte69.$hemi.midthickness.32k_fs_LR.surf.gii" \
+        "$prefix.$hemi.midthickness.32k_fs_LR.surf.gii" \
         "$ref" "$tmp/$hemi.nii.gz" \
         -ribbon-constrained \
-        "$surfaces/Conte69.$hemi.white.32k_fs_LR.surf.gii" \
-        "$surfaces/Conte69.$hemi.pial.32k_fs_LR.surf.gii"
+        "$prefix.$hemi.white.32k_fs_LR.surf.gii" \
+        "$prefix.$hemi.pial.32k_fs_LR.surf.gii"
 done
 
 mkdir -p "$(dirname "$output")"
