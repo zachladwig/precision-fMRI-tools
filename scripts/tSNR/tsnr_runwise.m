@@ -2,8 +2,8 @@ function map = tsnr_runwise(dtseries_file, output_dir)
 
 % Calculates tSNR on fMRIprep surface output 
 
-cifti_toolbox = ['/projects/illinois/las/psych/cgratton/UCSF/' ...
-    'Share_TNTMS01_Workflow/resources/cifti-matlab-master'];
+repo_root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+cifti_toolbox = fullfile(repo_root, 'resources', 'cifti-matlab-master');
 addpath(genpath(cifti_toolbox));
 
 [~, run_name] = fileparts(dtseries_file);

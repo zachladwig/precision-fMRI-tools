@@ -1,0 +1,65 @@
+function template_match_fullfc_spatialgate_refinescan(input_cifti, priors_file, template_cifti, color_file, output_dir, sub, do_refine_scan)
+% Full-FC matching with a spatial gate, optional SCAN refinement, and cleanup.
+
+if ~exist(output_dir,'dir'), mkdir(output_dir); end
+
+%load priors 
+P = load(priors_file,'FC','Spatial');
+Pz = zscore(single(P.FC),0,1); % z-score priors 
+[nvert,nnet] = size(Pz);
+
+% load cifti and prep for FC calc
+C = ft_read_cifti_mod(input_cifti);
+X = single(C.data(1:nvert,:));
+clear C
+X = X-mean(X,2);
+sx = sqrt(sum(X.^2,2));
+sx(sx==0) = 1; % if no change in signal, fix
+X = X./sx;  % X(rows,:)*X' gives FC
+
+
+% Calc correlation between FC and Priors 
+% If you have a DCONN u can do this all at once but to save memory i do it
+% in chunks 
+
+scores = nan(nvert,nnet,'single');
+for i=1:256:nvert
+    rows = i:min(i+255,nvert);
+    fc_block = X(rows,:)*X';
+    scores(rows,:) = corr(fc_block',Pz);
+    fprintf('Matched %d / %d vertices\n',rows(end),nvert);
+end
+
+% If Spatial priors show 0 probability, then override. I tend to do this
+% when i don't have a ton of data, but wouldn't do it in a case with 
+% highly reliable data where u are interested in unusual network locations
+eligible = P.Spatial>0 & isfinite(scores);
+scores(~eligible) = -Inf;
+
+[winning_fc,base_labels] = max(scores,[],2);
+
+% This helps find differentiate SCAN from other motor networks
+refined_scores = [];
+if do_refine_scan
+    [refined_labels,refined_scores] = refine_scan(X,Pz,P.Spatial,base_labels);
+end
+
+% clean up the networks - remove pieces smaller than 30mm^2
+cleaned_labels = cleanup_network_map(refined_labels,output_dir);
+
+% write out the networks now 
+stem = sprintf('sub-%s_networks',sub);
+C = ft_read_cifti_mod(template_cifti);
+dscalar = fullfile(output_dir,[stem '.dscalar.nii']);
+C.data = single(cleaned_labels);
+ft_write_cifti_mod(dscalar,C);
+
+% make label file 
+dlabel = fullfile(output_dir,[stem '.dlabel.nii']);
+wb = '/projects/illinois/las/psych/cgratton/Scripts/workbench2/bin_linux64/wb_command';
+system(['"' wb '" -cifti-label-import "' dscalar '" "' color_file '" "' dlabel '" -discard-others']);
+
+save(fullfile(output_dir,[stem '_scores.mat']), ...
+    'scores','base_labels','refined_scores','refined_labels','cleaned_labels','-v7.3');
+fprintf('Saved %s\n',dlabel);
+end

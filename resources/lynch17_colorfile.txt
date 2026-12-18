@@ -1,0 +1,36 @@
+Default_Parietal
+1 234 51 35 255
+Default_Retrosplenial
+2 255 255 218 255
+Visual_Lateral
+3 27 2 146 255
+Visual_Dorsal_VentralStream
+4 47 117 181 255
+Visual_V5
+5 185 207 144 255
+Visual_V1
+6 255 181 99 255
+Frontoparietal
+7 254 255 84 255
+DorsalAttention
+8 99 214 63 255
+Premotor_DorsalAttentionII
+9 255 130 255 255
+Language
+10 64 153 153 255
+Salience
+11 0 0 0 255
+CinguloOpercular_Actionmode
+12 70 7 147 255
+Somatomotor_Hand
+13 112 255 254 255
+Somatomotor_Face
+14 255 128 0 255
+Somatomotor_Foot
+15 11 84 3 255
+Auditory 
+16 170 84 248 255
+SomatoCognitiveAction
+17 120 20 20 255
+Noise
+18 128 128 128 255
