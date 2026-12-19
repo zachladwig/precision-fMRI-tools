@@ -1,5 +1,5 @@
 # precision-fMRI-tools
-Some tools for working with fMRI data 
+Some tools for evaluating precision fMRI data 
 
 Scripts Folder 
 1. Calculate tSNR 
