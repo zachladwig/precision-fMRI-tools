@@ -1,6 +1,6 @@
 function labels = cleanup_network_map(labels, cfg)
 % Remove network pieces < 30mm^2, then fill gaps within 20mm.
-output_dir = cfg.output_dir;
+output_dir = fullfile(cfg.results_dir, 'networks', sprintf('sub-%s',cfg.subject));
 template_cifti = cfg.template_cifti;
 prefix = char(cfg.surface_prefix);
 addpath(fullfile(cfg.resources_dir,'cifti-matlab-master'));

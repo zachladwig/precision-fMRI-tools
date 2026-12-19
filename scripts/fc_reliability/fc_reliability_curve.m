@@ -6,8 +6,7 @@ function fc_reliability_curve(cfg)
 
 sub = char(cfg.subject);
 addpath(fullfile(cfg.resources_dir,'cifti-matlab-master'));
-dtseries_file = fullfile(cfg.postfcproc_dir, ['sub-' sub], ...
-    ['sub-' sub '_allsess_smooth3_tmasked.dtseries.nii']);
+dtseries_file = cfg.postfcproc_cifti;
 output_dir = fullfile(cfg.results_dir, 'fc_reliability', ['sub-' sub]);
 
 % load sampling maps 

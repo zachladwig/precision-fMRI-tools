@@ -9,8 +9,7 @@ output_dir = fullfile(cfg.results_dir, 'tsnr', ['sub-' subject]);
 if ~isfolder(output_dir), mkdir(output_dir); end
 % Find the subject's resting-state runs across sessions. Calculate each run's tSNR and read its saved map
 
-runs = dir(fullfile(fmriprep_dir, ['sub-' subject], 'ses-*', 'func', ...
-    '*_task-rest_run-*_space-fsLR_den-91k_bold.dtseries.nii'));
+runs = dir(fullfile(fmriprep_dir, ['sub-' subject], 'ses-*', 'func','*_task-rest_run-*_space-fsLR_den-91k_bold.dtseries.nii')); % not ideal to hardcode this 
 
 for r = 1:numel(runs)
     input_file = fullfile(runs(r).folder, runs(r).name);
@@ -51,7 +50,7 @@ region_structures = { ...
      'CAUDATE_LEFT', 'CAUDATE_RIGHT', 'HIPPOCAMPUS_LEFT', 'HIPPOCAMPUS_RIGHT', ...
      'PALLIDUM_LEFT', 'PALLIDUM_RIGHT', 'PUTAMEN_LEFT', 'PUTAMEN_RIGHT', ...
      'THALAMUS_LEFT', 'THALAMUS_RIGHT'}};
-% Brainstem and ventral diencephalon are excluded from these summaries.
+
 rows = cell(3, 7);
 for g = 1:3
     selected = ismember(structures, region_structures{g});
